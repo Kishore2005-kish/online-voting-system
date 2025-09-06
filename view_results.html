@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Election Results | Voting System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to right, #e0ecff, #f0f7ff);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 50px 20px;
+    }
+
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 700px;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2.2em;
+      color: #1e3a8a;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9fbff;
+      border: 1px solid #dce8ff;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      transition: 0.3s ease;
+    }
+
+    .result-item:hover {
+      background: #e9f1ff;
+      transform: scale(1.01);
+    }
+
+    .candidate-name {
+      font-weight: 600;
+      color: #1f2937;
+      font-size: 1.1em;
+    }
+
+    .vote-count {
+      background: #1e40af;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 1em;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #888;
+      font-size: 0.9em;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Election Results</h1>
+    <div id="results">
+    </div>
+    <div class="footer">
+      Student Voting System &copy; 2025
+    </div>
+  </div>
+
+  <script>
+    fetch("get_results.php")
+      .then(response => response.json())
+      .then(data => {
+        const resultsDiv = document.getElementById("results");
+        if (data.length === 0) {
+          resultsDiv.innerHTML = "<p>No results available yet.</p>";
+        } else {
+          data.forEach(candidate => {
+            const div = document.createElement("div");
+            div.className = "result-item";
+            div.innerHTML = `
+              <span class="candidate-name">${candidate.name} (${candidate.party})</span>
+              <span class="vote-count">${candidate.votes} Votes</span>
+            `;
+            resultsDiv.appendChild(div);
+          });
+        }
+      })
+      .catch(error => {
+        document.getElementById("results").innerHTML = "<p>Error loading results.</p>";
+        console.error(error);
+      });
+  </script>
+</body>
+</html>

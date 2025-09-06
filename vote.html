@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vote for Candidate</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial; background: #f4f7fb; padding: 20px; }
+    .candidate-card {
+      background: #fff; padding: 20px; margin: 10px 0;
+      border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    button { padding: 10px 15px; margin-top: 10px; background: #1e90ff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #156fc1; }
+    .redirect-btn {
+      padding: 10px 20px;
+      margin-top: 20px;
+      background: #ff5733;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .redirect-btn:hover {
+      background: #c94e30;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Vote for Your Candidate</h2>
+  <div id="candidates"></div>
+
+  <button class="redirect-btn" onclick="window.location.href='login.html';">Back to Student Login</button>
+
+  <script>
+    fetch('get_candidates.php')
+      .then(response => response.json())
+      .then(data => {
+        const container = document.getElementById('candidates');
+        data.forEach(candidate => {
+          const card = document.createElement('div');
+          card.className = 'candidate-card';
+          card.innerHTML = `
+            <h3>${candidate.name}</h3>
+            <p>Party: ${candidate.party}</p>
+            <img src="${candidate.symbol}" alt="Symbol" height="50"><br>
+            <button onclick="vote(${candidate.id})">Vote</button>
+          `;
+          container.appendChild(card);
+        });
+      });
+
+    function vote(candidateId) {
+      const usn = prompt("Enter your USN to confirm your vote:");
+      if (!usn) return;
+
+      fetch('cast_vote.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `usn=${encodeURIComponent(usn)}&candidate_id=${candidateId}`
+      })
+      .then(res => res.text())
+      .then(alert)
+      .catch(err => alert("Error casting vote."));
+    }
+  </script>
+
+</body>
+</html>
